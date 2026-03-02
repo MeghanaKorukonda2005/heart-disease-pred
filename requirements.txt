@@ -1,41 +1,51 @@
-from flask import Flask, render_template, request, jsonify
-import numpy as np
-import joblib
+-----Machine Learning------
 
-app = Flask(__name__)
+Python
 
-# Load ML Model
-model = joblib.load("model/heart_model.pkl")
+Pandas
 
-# ---------------- HOME PAGE ----------------
-@app.route("/")
-def home():
-    return render_template("index.html")
+NumPy
 
+Scikit-learn
 
-# ---------------- ML PREDICTION API ----------------
-@app.route("/predict", methods=["POST"])
-def predict():
+Matplotlib
 
-    data = request.json
+--Backend
 
-    age = float(data["age"])
-    bp = float(data["bp"])
-    chol = float(data["chol"])
-    bpm = float(data["bpm"])
+Flask 
 
-    # ⚠ Example feature format
-    features = np.array([[age,1,2,bp,chol,0,1,bpm,0,1,2,0,2]])
+--Frontend
 
-    prediction = model.predict(features)
+HTML
 
-    if prediction[0] == 1:
-        result = "Heart Disease Detected"
-    else:
-        result = "No Heart Disease"
+CSS
 
-    return jsonify({"result": result})
+Bootstrap 
 
+--Deployment
 
-if __name__ == "__main__":
-    app.run(debug=True)
+GitHub
+
+Render
+
+---------STRUCTURE---------
+
+Heart-Disease-Prediction/
+│
+├── dataset/
+│     └── heart.csv
+│
+├── model/
+│     └── heart_model.pkl
+│
+├── templates/
+│     └── index.html
+│
+├── static/
+│     └── style.css
+│
+├── app.py
+├── train_model.py
+├── requirements.txt
+├── Procfile
+└── README.md
