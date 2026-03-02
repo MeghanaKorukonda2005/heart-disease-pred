@@ -1,87 +1,41 @@
-<!DOCTYPE html>
-<html>
-<head>
-<title>Cardiac Risk Prediction System</title>
+from flask import Flask, render_template, request, jsonify
+import numpy as np
+import joblib
 
-<style>
-body{font-family:Arial;background:#f4f6f8;margin:0;text-align:center;}
-.page{display:none;padding:40px;}
-.box{background:#fff;padding:25px;width:300px;margin:auto;border-radius:10px;box-shadow:0 0 10px #ccc;}
-input{width:90%;padding:10px;margin:8px 0;}
-button{padding:10px 20px;background:#1976d2;color:white;border:none;border-radius:5px;margin:5px;}
-.logout{background:#d9534f;}
-iframe{width:100%;height:100vh;border:none;}
-a{color:#1976d2;cursor:pointer;}
-</style>
-</head>
+app = Flask(__name__)
 
-<body>
+# Load ML Model
+model = joblib.load("model/heart_model.pkl")
 
-<!-- LOGIN -->
-<div id="login" class="page">
-<div class="box">
-<h2>Login</h2>
-<input id="luser" placeholder="Username">
-<input id="lpass" type="password" placeholder="Password">
-<button onclick="login()">Login</button>
-<p>No account? <a onclick="show('signup')">Signup</a></p>
-</div>
-</div>
+# ---------------- HOME PAGE ----------------
+@app.route("/")
+def home():
+    return render_template("index.html")
 
-<!-- SIGNUP -->
-<div id="signup" class="page">
-<div class="box">
-<h2>Signup</h2>
-<input id="suser" placeholder="Username">
-<input id="spass" type="password" placeholder="Password">
-<button onclick="signup()">Create Account</button>
-<p><a onclick="show('login')">Back to Login</a></p>
-</div>
-</div>
 
-<!-- WELCOME -->
-<div id="welcome" class="page">
-<h1>Welcome</h1>
-<button onclick="show('predict')">Predict Now</button>
-<button class="logout" onclick="logout()">Logout</button>
-</div>
+# ---------------- ML PREDICTION API ----------------
+@app.route("/predict", methods=["POST"])
+def predict():
 
-<!-- PREDICT (loads your page) -->
-<div id="predict" class="page">
-<button class="logout" onclick="logout()">Logout</button>
-<iframe src="cardiac.html"></iframe>
-</div>
+    data = request.json
 
-<script>
-function show(page){
-document.querySelectorAll('.page').forEach(p=>p.style.display='none');
-document.getElementById(page).style.display='block';
-}
+    age = float(data["age"])
+    bp = float(data["bp"])
+    chol = float(data["chol"])
+    bpm = float(data["bpm"])
 
-function signup(){
-localStorage.setItem("user",document.getElementById("suser").value);
-localStorage.setItem("pass",document.getElementById("spass").value);
-alert("Signup Successful! Please Login.");
-show('login');
-}
+    # ⚠ Example feature format
+    features = np.array([[age,1,2,bp,chol,0,1,bpm,0,1,2,0,2]])
 
-function login(){
-if(document.getElementById("luser").value===localStorage.getItem("user") &&
-document.getElementById("lpass").value===localStorage.getItem("pass")){
-alert("Login Successful");
-show('welcome');
-}else{
-alert("Invalid Login");
-}
-}
+    prediction = model.predict(features)
 
-function logout(){
-alert("You have logged out successfully. If you want to login you can login again.");
-show('login');
-}
+    if prediction[0] == 1:
+        result = "Heart Disease Detected"
+    else:
+        result = "No Heart Disease"
 
-show('login');
-</script>
+    return jsonify({"result": result})
 
-</body>
-</html> 
+
+if __name__ == "__main__":
+    app.run(debug=True)
