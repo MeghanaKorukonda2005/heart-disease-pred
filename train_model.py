@@ -1,51 +1,79 @@
------Machine Learning------
+import pandas as pd
+import numpy as np
+import os
+import joblib
 
-Python
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import LabelEncoder
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import accuracy_score
 
-Pandas
+# -----------------------------
+# Load Dataset
+# -----------------------------
+data = pd.read_csv("dataset/heart.csv")
 
-NumPy
+print("Dataset Loaded Successfully")
 
-Scikit-learn
+# -----------------------------
+# Drop unnecessary columns
+# -----------------------------
+if "id" in data.columns:
+    data.drop("id", axis=1, inplace=True)
 
-Matplotlib
+if "dataset" in data.columns:
+    data.drop("dataset", axis=1, inplace=True)
 
---Backend
+# -----------------------------
+# Convert Target Column
+# -----------------------------
+data["num"] = data["num"].apply(lambda x: 1 if x > 0 else 0)
 
-Flask 
+# -----------------------------
+# Encode categorical columns
+# -----------------------------
+label_encoder = LabelEncoder()
 
---Frontend
+for col in data.columns:
+    if data[col].dtype == "object":
+        data[col] = label_encoder.fit_transform(data[col])
 
-HTML
+# -----------------------------
+# Handle Missing Values
+# -----------------------------
+data.fillna(data.mean(), inplace=True)
 
-CSS
+# -----------------------------
+# Split Data
+# -----------------------------
+X = data.drop("num", axis=1)
+y = data["num"]
 
-Bootstrap 
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
 
---Deployment
+# -----------------------------
+# Train Model
+# -----------------------------
+model = RandomForestClassifier()
+model.fit(X_train, y_train)
 
-GitHub
+print("Model Training Completed")
 
-Render
+# -----------------------------
+# Accuracy
+# -----------------------------
+y_pred = model.predict(X_test)
+accuracy = accuracy_score(y_test, y_pred)
 
----------STRUCTURE---------
+print("Model Accuracy:", accuracy)
 
-Heart-Disease-Prediction/
-│
-├── dataset/
-│     └── heart.csv
-│
-├── model/
-│     └── heart_model.pkl
-│
-├── templates/
-│     └── index.html
-│
-├── static/
-│     └── style.css
-│
-├── app.py
-├── train_model.py
-├── requirements.txt
-├── Procfile
-└── README.md
+# -----------------------------
+# Save Model
+# -----------------------------
+os.makedirs("model", exist_ok=True)
+
+joblib.dump(model, "model/heart_model.pkl")
+
+print("Model Saved Successfully!")
